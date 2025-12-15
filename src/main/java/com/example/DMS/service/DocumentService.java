@@ -1,11 +1,13 @@
 package com.example.DMS.service;
 
 import java.io.IOException;
+import java.time.LocalDateTime;
 import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.example.DMS.dtos.DocumentResponse;
 import com.example.DMS.model.Document;
 import com.example.DMS.repository.DocumentRepository;
 
@@ -59,10 +61,10 @@ public class DocumentService {
         repository.save(doc);
 
         // Trigger Lambda via SNS
-        snsClient.publish(PublishRequest.builder()
-            .topicArn(topicArn)
-            .message(doc.getId().toString())
-            .build());
+        // snsClient.publish(PublishRequest.builder()
+        //     .topicArn(topicArn)
+        //     .message(doc.getId().toString())
+        //     .build());
     }
 
     // Fetch document with pre-signed URL
@@ -71,24 +73,24 @@ public class DocumentService {
         Document doc = repository.findById(id)
             .orElseThrow(() -> new RuntimeException("Document not found"));
 
-        GetObjectRequest getObjectRequest = GetObjectRequest.builder()
-            .bucket(bucketName)
-            .key(doc.getS3Key())
-            .build();
+        // GetObjectRequest getObjectRequest = GetObjectRequest.builder()
+        //     .bucket(bucketName)
+        //     .key(doc.getS3Key())
+        //     .build();
 
-        PresignedGetObjectRequest presignedRequest =
-            presigner.presignGetObject(
-                GetObjectPresignRequest.builder()
-                    .signatureDuration(Duration.ofMinutes(10))
-                    .getObjectRequest(getObjectRequest)
-                    .build()
-            );
+        // PresignedGetObjectRequest presignedRequest =
+        //     presigner.presignGetObject(
+        //         GetObjectPresignRequest.builder()
+        //             .signatureDuration(Duration.ofMinutes(10))
+        //             .getObjectRequest(getObjectRequest)
+        //             .build()
+        //     );
 
         DocumentResponse response = new DocumentResponse();
         response.setId(doc.getId());
         response.setFileName(doc.getFileName());
         response.setStatus(doc.getStatus());
-        response.setDownloadUrl(presignedRequest.url().toString());
+        // response.setDownloadUrl(presignedRequest.url().toString());
 
         return response;
     }
